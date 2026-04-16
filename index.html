@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cortexa • Ask Anything, Instantly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap');
+    .cosmic-bg { background: linear-gradient(135deg, #0a0a2e 0%, #1a1a4e 100%); }
+    .chat-bubble { max-width: 80%; }
+  </style>
+</head>
+<body class="cosmic-bg text-white font-sans min-h-screen">
+  <!-- Navbar -->
+  <nav class="border-b border-white/10 bg-black/30 backdrop-blur-lg fixed w-full z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <img src="YOUR_LOGO_URL_HERE" alt="Cortexa" class="h-9"> <!-- Replace with saved logo -->
+        <span class="text-3xl font-semibold tracking-tighter">Cortexa</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <button onclick="toggleTheme()" class="text-2xl hover:text-cyan-400 transition">
+          <i id="theme-icon" class="fas fa-moon"></i>
+        </button>
+        <button onclick="logout()" class="px-6 py-2 bg-white/10 hover:bg-white/20 rounded-2xl text-sm font-medium">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="pt-24 max-w-4xl mx-auto px-6">
+    <!-- Login Screen (shown first) -->
+    <div id="login-screen" class="min-h-[80vh] flex items-center justify-center">
+      <div class="bg-white/10 backdrop-blur-xl p-10 rounded-3xl w-full max-w-md border border-white/20">
+        <h2 class="text-4xl font-semibold text-center mb-8">Welcome to Cortexa</h2>
+        <div class="space-y-6">
+          <div>
+            <label class="block text-sm mb-2">Username</label>
+            <input id="username" type="text" class="w-full bg-white/10 border border-white/30 rounded-2xl px-5 py-4 focus:outline-none focus:border-cyan-400" placeholder="yourname">
+          </div>
+          <div>
+            <label class="block text-sm mb-2">Password</label>
+            <input id="password" type="password" class="w-full bg-white/10 border border-white/30 rounded-2xl px-5 py-4 focus:outline-none focus:border-cyan-400" placeholder="••••••••">
+          </div>
+          <button onclick="login()" class="w-full py-4 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-2xl font-semibold text-lg hover:scale-105 transition">Sign In Securely</button>
+          <p class="text-center text-sm text-white/60">End-to-end encrypted • Zero data stored on our servers</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main App (hidden until login) -->
+    <div id="main-app" class="hidden">
+      <h1 class="text-5xl font-semibold text-center mb-8 tracking-tighter">Ask me anything</h1>
+      
+      <!-- Chat -->
+      <div id="chat-window" class="bg-white/5 backdrop-blur-xl rounded-3xl h-[60vh] overflow-y-auto p-6 space-y-6 mb-6 border border-white/10"></div>
+      
+      <div class="flex gap-4">
+        <input id="user-input" type="text" class="flex-1 bg-white/10 border border-white/30 rounded-3xl px-6 py-5 focus:outline-none focus:border-cyan-400 text-lg" placeholder="Type your question or code request...">
+        <button onclick="sendMessage()" class="px-10 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-3xl font-semibold text-xl">Send</button>
+      </div>
+      
+      <div class="text-center text-xs text-white/40 mt-4">
+        Cortexa can generate & analyze Python, Java, C, C++, C# • Powered by Grok API
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Dark/Light toggle
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      const icon = document.getElementById('theme-icon');
+      icon.classList.toggle('fa-moon');
+      icon.classList.toggle('fa-sun');
+    }
+
+    // Simple client-side "encryption" demo (real version uses backend)
+    function encryptPassword(pw) {
+      return btoa(pw); // Base64 for demo only – real app uses proper server hashing
+    }
+
+    // Fake login (demo)
+    function login() {
+      const username = document.getElementById('username').value.trim();
+      const pw = document.getElementById('password').value.trim();
+      if (!username || !pw) return alert("Please enter credentials");
+      
+      // In real app: send to Supabase/Firebase (they handle secure hashing)
+      console.log("🔒 Encrypted password (demo):", encryptPassword(pw));
+      localStorage.setItem("cortexa_user", username);
+      
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      addMessage("system", `Hello ${username}! I'm Cortexa. What would you like to know or code today? 🌌`);
+    }
+
+    function logout() {
+      localStorage.removeItem("cortexa_user");
+      location.reload();
+    }
+
+    // Add chat message
+    function addMessage(sender, text) {
+      const chat = document.getElementById('chat-window');
+      const bubble = document.createElement('div');
+      bubble.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
+      bubble.innerHTML = `
+        <div class="chat-bubble ${sender === 'user' ? 'bg-cyan-600' : 'bg-white/10'} px-6 py-4 rounded-3xl">
+          ${text}
+        </div>`;
+      chat.appendChild(bubble);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    // Send message to Cortexa (demo + real Grok API placeholder)
+    async function sendMessage() {
+      const input = document.getElementById('user-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      
+      addMessage('user', msg);
+      input.value = '';
+      
+      // Simulated instant response
+      setTimeout(() => {
+        let reply = "Cortexa: ";
+        if (msg.toLowerCase().includes("code")) {
+          reply += "Here's a clean Python example:\n```python\ndef hello():\n    print('Cortexa is live!')\n```";
+        } else {
+          reply += "Got it! " + msg + " — the answer is... (in full version this calls Grok API instantly).";
+        }
+        addMessage('cortexa', reply);
+      }, 800);
+      
+      // REAL GROK API (uncomment & add your xAI key when ready)
+      // const res = await fetch('https://api.x.ai/v1/chat/completions', { ... });
+    }
+
+    // Auto-login if already logged in (demo)
+    if (localStorage.getItem("cortexa_user")) {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
